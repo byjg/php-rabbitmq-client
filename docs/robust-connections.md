@@ -228,7 +228,7 @@ $connector->consume(
         }
 
         // Check redelivery count
-        $redelivered = $envelope->getMessage()->getProperty('redelivered', false);
+        $redelivered = $envelope->getMessage()->getProperties()['redelivered'] ?? false;
         if ($redelivered) {
             // Already tried once, send to DLQ
             error_log("Message already redelivered, sending to DLQ");
@@ -271,7 +271,7 @@ class RobustPublisher
         $connectionUri = "amqp://user:password@rabbitmq.example.com:5672/production" .
                          "?heartbeat=30" .
                          "&connection_timeout=10" .
-                         "&max_attempts=5";  // Fewer attempts for publishing
+                         "&max_attempts=5";  // Used by consume(); publish() does not retry
 
         // Test connection
         $testConnector = new RabbitMQConnector();

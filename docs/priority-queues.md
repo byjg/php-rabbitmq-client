@@ -110,8 +110,9 @@ use ByJG\Util\Uri;
 ConnectorFactory::registerConnector(RabbitMQConnector::class);
 
 // Create a connector
+// single_run + timeout: consume() returns once the queue has been empty for 2 seconds
 $connector = ConnectorFactory::create(
-    new Uri("amqp://guest:guest@localhost:5672/")
+    new Uri("amqp://guest:guest@localhost:5672/?single_run=true&timeout=2")
 );
 
 // Create a priority queue with max priority of 10
@@ -139,9 +140,9 @@ echo "\nConsuming messages:\n";
 $connector->consume(
     $pipe,
     function (Envelope $envelope) {
-        $priority = $envelope->getMessage()->getProperty('priority', 0);
+        $priority = $envelope->getMessage()->getProperties()['priority'] ?? 0;
         echo "Consumed: {$envelope->getMessage()->getBody()} (priority: {$priority})\n";
-        return Message::ACK | Message::EXIT; // Process one message and exit
+        return Message::ACK;
     },
     function (Envelope $envelope, $ex) {
         echo "Error: " . $ex->getMessage() . "\n";

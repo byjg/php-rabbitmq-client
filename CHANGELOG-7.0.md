@@ -1,8 +1,5 @@
 # Changelog - Version 7.0
 
-> **Status: in development.** This document tracks changes landing on the `7.0` branch.
-> Nothing here is released yet, and the contents may still change.
-
 ## Overview
 
 Version 7.0 fixes a defect that killed healthy consumers on quiet queues, and stops a fleet of
@@ -66,6 +63,14 @@ could not work; it is now the client certificate. `capath` was always passed as 
 documented single CA file (`capath=/path/to/ca-cert.pem`) did not work; a file is now the CA
 certificate and a directory the CA path.
 
+### `Message::EXIT` did not end `consume()`
+
+A handler returning `Message::EXIT` closed the channel, but unless `single_run=true` was set the
+reconnect loop opened a new connection one second later and kept consuming. `consume()` now returns
+after `Message::EXIT` — from the message handler or the error handler — whatever the value of
+`single_run`, as the documentation always described. A consumer that returned `EXIT` and relied on
+being restarted by that loop must call `consume()` again itself.
+
 ### `getBackoffDelay()` relied on an implicit float coercion
 
 `pow()` returns a float, so the method returned `1.0` from an `int` signature and depended on PHP
@@ -78,6 +83,9 @@ width and wrap to something nonsensical.
 `tests/BackoffTest.php` covers the reconnection timing directly — that the delay still doubles under
 jitter, that it stays capped at 30 seconds for any attempt count up to `PHP_INT_MAX`, that a jittered
 delay is never zero, and that it genuinely varies.
+
+`tests/ConsumeExitTest.php` runs `consume()` against a fake channel (no broker) and asserts that
+`Message::EXIT` from either handler returns without reconnecting.
 
 The idle-queue fix is verified by running a consumer in a forked process and asserting it is **still
 alive** after seven seconds, because `consume()` deliberately never returns on an empty queue. With
@@ -128,9 +136,6 @@ Peer verification is now on by default: make sure `capath` holds the CA of the s
 ### ByJG dependencies
 
 - `byjg/message-queue-client` is now `^7.0`.
-
-While 7.0 is unreleased these resolve to `7.0.x-dev` from each component's
-`7.0` branch, via `minimum-stability: dev` with `prefer-stable: true`.
 
 ## Toolchain
 

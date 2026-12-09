@@ -6,7 +6,7 @@ tags: [php, queue]
 
 # RabbitMQ Client
 
-It creates a simple abstraction layer to publish and consume messages from the RabbitMQ Server using the component [byjg/message-queue-client](https://github.com/byjg/message-queue-client).
+It creates a simple abstraction layer to publish and consume messages from the RabbitMQ Server using the component [byjg/message-queue-client](https://opensource.byjg.com/docs/php/message-queue-client).
 
 [![Sponsor](https://img.shields.io/badge/Sponsor-%23ea4aaa?logo=githubsponsors&logoColor=white&labelColor=0d1117)](https://github.com/sponsors/byjg)
 [![Build Status](https://github.com/byjg/php-rabbitmq-client/actions/workflows/phpunit.yml/badge.svg?branch=main)](https://github.com/byjg/php-rabbitmq-client/actions/workflows/phpunit.yml)
@@ -16,11 +16,11 @@ It creates a simple abstraction layer to publish and consume messages from the R
 [![GitHub license](https://img.shields.io/github/license/byjg/php-rabbitmq-client.svg)](https://opensource.byjg.com/license/)
 [![GitHub release](https://img.shields.io/github/release/byjg/php-rabbitmq-client.svg)](https://github.com/byjg/php-rabbitmq-client/releases/)
 
-For details on how to use the Message Queue Client see the [documentation](https://github.com/byjg/message-queue-client)
+For details on how to use the Message Queue Client see the [documentation](https://opensource.byjg.com/docs/php/message-queue-client)
 
 ## Why
 
-This is the RabbitMQ connector of [byjg/message-queue-client](https://github.com/byjg/php-message-queue-client).
+This is the RabbitMQ connector of [byjg/message-queue-client](https://opensource.byjg.com/docs/php/message-queue-client).
 Your code publishes and consumes through the same `ConnectorInterface` whatever the
 broker, so it does not depend on RabbitMQ: switching to another broker, or to the
 in-memory `MockConnector` in tests, means a different connection URI (`amqp://…` →
@@ -89,6 +89,7 @@ The consume method will wait for a message and call the callback function to pro
 If there is no message in the queue, the method will wait until a message arrives.
 
 If you want to exit the consume method, just return `Message::ACK | Message::EXIT` from the callback function.
+`consume()` then returns; it does not reconnect, whatever the value of `single_run`.
 
 Possible return values from the callback function:
 

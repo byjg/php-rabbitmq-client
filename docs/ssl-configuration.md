@@ -212,7 +212,7 @@ $uri = "amqps://user:password@rabbitmq.example.com:5671/production" .
        "?capath=/etc/ssl/certs/ca-bundle.crt" .
        "&local_cert=/app/certs/client-cert.pem" .
        "&local_pk=/app/certs/client-key.pem" .
-       "&passphrase=" . urlencode($passphrase);
+       "&passphrase=" . rawurlencode($passphrase);
 
 $connector = ConnectorFactory::create(new Uri($uri));
 ```
@@ -229,7 +229,7 @@ $uri = "amqps://user:password@rabbitmq.example.com:5671/production" .
        "?capath=/etc/ssl/certs" .
        "&verify_peer=true" .
        "&verify_peer_name=true" .
-       "&ciphers=" . urlencode($ciphers);
+       "&ciphers=" . rawurlencode($ciphers);
 
 $connector = ConnectorFactory::create(new Uri($uri));
 ```
@@ -331,7 +331,7 @@ $uri = "amqps://user:pass@host:5671/?capath=/etc/pki/tls/certs";
    $uri = "...&passphrase=secret123";
 
    // GOOD: Use environment variables
-   $uri = "...&passphrase=" . urlencode(getenv('KEY_PASSPHRASE'));
+   $uri = "...&passphrase=" . rawurlencode(getenv('KEY_PASSPHRASE'));
    ```
 
 4. **Never use weak ciphers**
@@ -395,7 +395,7 @@ $uri = "amqps://user:pass@host:5671/" .
        "?capath=/etc/ssl/certs" .
        "&local_cert=/path/to/cert.pem" .
        "&local_pk=/path/to/key.pem" .
-       "&passphrase=" . urlencode(getenv('KEY_PASSPHRASE'));
+       "&passphrase=" . rawurlencode(getenv('KEY_PASSPHRASE'));
 ```
 
 ## Testing Your SSL Connection
