@@ -259,10 +259,13 @@ class RabbitMQConnector implements ConnectorInterface
     {
         $pipe = clone $pipe;
 
+        // Set when a handler returns Message::EXIT, so the reconnect loop below stops as well
+        $exit = false;
+
         /**
          * @param AMQPMessage $rabbitMQMessage
          */
-        $closure = function (AMQPMessage $rabbitMQMessage) use ($onReceive, $onError, $pipe) {
+        $closure = function (AMQPMessage $rabbitMQMessage) use ($onReceive, $onError, $pipe, &$exit) {
             $message = new Message($rabbitMQMessage->body);
             $message->withProperties($rabbitMQMessage->get_properties());
             $message->withProperty('consumer_tag', $rabbitMQMessage->getConsumerTag());
@@ -287,6 +290,7 @@ class RabbitMQConnector implements ConnectorInterface
                 }
 
                 if (($result & Message::EXIT) == Message::EXIT) {
+                    $exit = true;
                     $channel = $rabbitMQMessage->getChannel();
                     $consumerTag = $rabbitMQMessage->getConsumerTag();
                     if ($channel !== null && $consumerTag !== null) {
@@ -307,6 +311,7 @@ class RabbitMQConnector implements ConnectorInterface
                 }
 
                 if (($result & Message::EXIT) == Message::EXIT) {
+                    $exit = true;
                     $channel = $rabbitMQMessage->getChannel();
                     $consumerTag = $rabbitMQMessage->getConsumerTag();
                     if ($channel !== null && $consumerTag !== null) {
@@ -389,7 +394,7 @@ class RabbitMQConnector implements ConnectorInterface
                 }
             }
 
-            if ($singleRun) {
+            if ($singleRun || $exit) {
                 break;
             }
 

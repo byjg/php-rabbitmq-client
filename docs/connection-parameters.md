@@ -136,7 +136,7 @@ For long-running consumers, keep this at a reasonable value (60-600 seconds) to 
 
 **Type:** String (true/false)
 **Default:** "false"
-**Description:** When set to "true", `consume()` returns after the first consumption cycle ends instead of reconnecting. The cycle ends when `timeout` elapses with no message, when a handler returns `Message::EXIT`, or after a connection error (once its backoff delay has passed).
+**Description:** When set to "true", `consume()` returns after the first consumption cycle ends instead of reconnecting. The cycle ends when `timeout` elapses with no message or after a connection error (once its backoff delay has passed). A handler returning `Message::EXIT` ends `consume()` with or without `single_run`.
 
 ```php
 $uri = "amqp://guest:guest@localhost:5672/?single_run=true";
